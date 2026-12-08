@@ -1,4 +1,4 @@
-# Camille's WigglyPaint
+# Jacob's Camille's WigglyPaint
 
 A fork of Camille's WigglyPaint which is a fork of [WigglyPaint](https://internet-janitor.itch.io/wigglypaint) by Internet Janitor, built in [Decker](https://beyondloom.com/decker/).
 
@@ -8,8 +8,9 @@ To help with that, it is a bit more optimized and now has autosaving and also lo
 **Try it out:** https://rs-jacob.github.io/jacobs-camilles-wigglypaint/
 
 ## What I added 
-- Load GIFS with their colour palettes
-- Autosaves on restart
+- Load GIFS with their colour palettes.
+- Autosaves. Loads last save on page load.
+- Clear Save / Reset Palette buttons in the top right.
 
 ## Tips
 - To save your work, use Export, then Load the GIF later to continue working
@@ -18,5 +19,7 @@ To help with that, it is a bit more optimized and now has autosaving and also lo
 
 ## Credits
 WigglyPaint was created by Internet Janitor (John Earnest) and is released under the MIT License.
+
 Other additions done by camcheu @ camcheu/camilles-wigglypaint
+
 This fork is free and open-source.
