@@ -1,21 +1,15 @@
 # Camille's WigglyPaint
 
-A fork of [WigglyPaint](https://internet-janitor.itch.io/wigglypaint) by Internet Janitor, built in [Decker](https://beyondloom.com/decker/).
+A fork of Camille's WigglyPaint which is a fork of [WigglyPaint](https://internet-janitor.itch.io/wigglypaint) by Internet Janitor, built in [Decker](https://beyondloom.com/decker/).
 
-I was looking for an alternative to WigglyPaint as I really wanted more than 3 colours. Every other alternative didn't have exactly what I was looking for and I didn't want to support copies of the original WigglyPaint so I decided to make my own.
+Camille's WigglyPaint fork is great but both the original and her fork cause my tablet to overheat and crash.
+To help with that, it is a bit more optimized and now has autosaving and also loads your colour palettes from loaded gifs.
 
-**Try it out:** https://camcheu.github.io/camilles-wigglypaint/
+**Try it out:** https://rs-jacob.github.io/jacobs-camilles-wigglypaint/
 
 ## What I added 
-- 16 editable colours with RGB sliders
-- Painted colour swatches that auto-update
-- Colour labels that name themselves
-- Multi-step undo and redo (up to 30 steps)
-- Load: open a GIF you exported earlier and keep drawing on it
-
-## To add:
-- Saved colour palettes
-- Syncing palettes with GIFs for re-editing
+- Load GIFS with their colour palettes
+- Autosaves on restart
 
 ## Tips
 - To save your work, use Export, then Load the GIF later to continue working
@@ -23,4 +17,5 @@ I was looking for an alternative to WigglyPaint as I really wanted more than 3 c
 
 ## Credits
 WigglyPaint was created by Internet Janitor (John Earnest) and is released under the MIT License.
+Other additions done by camcheu @ camcheu/camilles-wigglypaint
 This fork is free and open-source.
