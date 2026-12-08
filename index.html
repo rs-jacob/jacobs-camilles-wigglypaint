@@ -306,6 +306,7 @@ on click do
  if count r.frames
   backup[]
   setframes[r.frames]
+  go[card]
  end
 end
 {end}
@@ -4863,7 +4864,14 @@ load_image=(file,hint,after)=>{
   if(color){i=read_image(!dr.color)}else if(ow&&!tw){i.pix.forEach((p,z)=>i.pix[z]=p!=32)}
   setmode('draw'),bg_paste(i,1);dr.limbo_dither=color&&!dr.color,dr.dither_threshold=0.5,dr.fatbits=0,dr.omask=m
  }
- if(file.type=='image/gif'&&after){const r=new FileReader();r.onload=_=>{after(readgif(new Uint8Array(r.result),hint))};r.readAsArrayBuffer(file)}
+ if(file.type=='image/gif'&&after){const r=new FileReader();r.onload=_=>{
+  const bytes=new Uint8Array(r.result)
+  if(bytes.length>=61&&bytes[0]==0x47&&bytes[1]==0x49&&bytes[2]==0x46&&(bytes[10]&0x80)){
+   const n=Math.min(16,1<<((bytes[10]&0x07)+1))
+   for(let i=0;i<n;i++)iwrite(deck.patterns,lmn(32+i),lmn((bytes[13+i*3]<<16)|(bytes[14+i*3]<<8)|bytes[15+i*3]))
+  }
+  after(readgif(bytes,hint))
+ };r.readAsArrayBuffer(file)}
  else{const r=new FileReader();r.onload=_=>{q('#loader').src=r.result;setTimeout(import_image,100)};r.readAsDataURL(file)}
 }
 save_text=(n,x)=>{
