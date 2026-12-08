@@ -4868,7 +4868,11 @@ load_image=(file,hint,after)=>{
   const bytes=new Uint8Array(r.result)
   if(bytes.length>=61&&bytes[0]==0x47&&bytes[1]==0x49&&bytes[2]==0x46&&(bytes[10]&0x80)){
    const n=Math.min(16,1<<((bytes[10]&0x07)+1))
-   for(let i=0;i<n;i++)iwrite(deck.patterns,lmn(32+i),lmn((bytes[13+i*3]<<16)|(bytes[14+i*3]<<8)|bytes[15+i*3]))
+   for(let i=0;i<n;i++){
+    const hex=(bytes[13+i*3]<<16)|(bytes[14+i*3]<<8)|bytes[15+i*3]
+    COLORS[i]=hex
+    iwrite(deck.patterns,lmn(32+i),lmn(hex))
+   }
   }
   after(readgif(bytes,hint))
  };r.readAsArrayBuffer(file)}
@@ -4884,7 +4888,7 @@ save_bin=(n,x)=>{
 }
 save_deck=(n,x)=>{
  let d=deck_write(x)
- if(/\.html$/i.test(n)){q('script[language="decker"]').innerHTML='\n'+d,d=`<meta charset="UTF-8"><body>${q('body').innerHTML}</body>`}
+ if(/\.html$/i.test(n)){q('script[language="decker"]').innerHTML='\n'+d,d=`<meta charset="UTF-8"><body>${q('body').innerHTML}<`+`/body>`}
  save_text(n,d)
 }
 writegif=(frames,delays,palette,pal_size)=>{
@@ -8667,6 +8671,7 @@ up=(x,y,alt)=>{
  if(ev.clicktime)ev.click=1;ev.clicktime=0;if(ev.clicklast)ev.dclick=1;ev.clicklast=DOUBLE_CLICK_DELAY
  if(ev.callback&&ev.callback_rect&&over(ev.callback_rect)&&(ev.callback_drag||dover(ev.callback_rect)))ev.callback()
  ev.callback=null,ev.callback_rect=null,ev.callback_drag=0;if(audio)audio.resume()
+ wp_schedule_save()
 }
 mouse=(e,f)=>{
  ev.rawpos=rect(e.pageX,e.pageY);const c=q('#display').getBoundingClientRect()
@@ -8889,7 +8894,61 @@ q('body').ondrop=e=>{
  if(/^audio\//.test(file.type)){load_sound(file)}
 }
 
+// autosave stuff hopefully
+const WP_SAVE_KEY='wigglypaint_autosave_v2'
+let wp_save_timer=null
+
+wp_get_fr=_=>{
+ const cards=ifield(deck,'cards')
+ const main=cards?dget(cards,lms('main')):null
+ const wids=main?(main.widgets||ifield(main,'widgets')):null
+ const tgt=wids?dget(wids,lms('target')):null
+ const twids=tgt?(tgt.widgets||ifield(tgt,'widgets')):null
+ return twids?dget(twids,lms('fr')):null
+}
+
+wp_save=_=>{
+ try{
+  const fr=wp_get_fr();if(!fr)return
+  const imgs=ll(ifield(fr,'images')).map(i=>image_write(i))
+  const pal=[]
+  for(let i=0;i<16;i++)pal.push(COLORS[i])
+  localStorage.setItem(WP_SAVE_KEY,JSON.stringify({pal,imgs}))
+ }catch(e){console.warn('Auto-save failed:',e)}
+}
+
+wp_schedule_save=_=>{
+ clearTimeout(wp_save_timer)
+ wp_save_timer=setTimeout(wp_save,800)
+}
+
+wp_restore=_=>{
+ try{
+  const raw=localStorage.getItem(WP_SAVE_KEY);if(!raw)return
+  const data=JSON.parse(raw)
+  if(data.pal&&data.pal.length==16){
+   for(let i=0;i<16;i++){
+    COLORS[i]=data.pal[i]
+    iwrite(deck.patterns,lmn(32+i),lmn(data.pal[i]))
+   }
+  }
+  const fr=wp_get_fr()
+  if(fr&&data.imgs&&data.imgs.length){
+   const restored=data.imgs.map(s=>image_read(s))
+   const main=dget(ifield(deck,'cards'),lms('main'))
+   const wids=main.widgets||ifield(main,'widgets')
+   const tgt=dget(wids,lms('target'))
+   if(tgt&&restored[0])iwrite(tgt,lms('size'),ifield(restored[0],'size'))
+   iwrite(fr,lms('images'),lml(restored))
+  }
+ }catch(e){console.warn('Auto-restore failed:',e)}
+}
+
+document.addEventListener('visibilitychange',_=>{
+ if(document.hidden&&wp_save_timer){clearTimeout(wp_save_timer);wp_save_timer=null;wp_save()}
+})
+
 pushstate(lmenv()),load_deck(deck_read(q('script[language="decker"]').innerText))
 const tag=decodeURI((new URL(document.URL)).hash.slice(1)||'');if(tag.length)iwrite(deck,lms('card'),lms(tag))
-resize(),requestAnimationFrame(loop)
+wp_restore(),resize(),requestAnimationFrame(loop)
 </script></body>
