@@ -8895,60 +8895,95 @@ q('body').ondrop=e=>{
 }
 
 // autosave stuff hopefully
-const WP_SAVE_KEY='wigglypaint_autosave_v2'
+const WP_SAVE_KEY='wigglypaint_autosave_v5'
 let wp_save_timer=null
+let WP_ORIG_COLORS=[]
+let wp_restored_once=false
 
-wp_get_fr=_=>{
+wp_apply_pal=pal=>{
+ if(!pal||pal.length!=16||new Set(pal).size<2)return
+ for(let i=0;i<16;i++){
+  const rgb=(pal[i]&0xFFFFFF)>>>0
+  COLORS[i]=(-16777216|rgb)
+  if(deck&&deck.patterns)iwrite(deck.patterns,lmn(32+i),lmn(rgb))
+ }
+}
+
+wp_clear_storage=_=>{
+ wp_restored_once=false
+ clearTimeout(wp_save_timer)
+ wp_save_timer=null
+ try{localStorage.clear()}catch(e){}
+ location.reload()
+}
+
+wp_reset_palette=_=>{
+ const fallback=[-1,-16777216,-16711681,-16744193,-16776961,-65281,-8388480,-65536,-256,-16711936,-16744448,-16760704,-8339201,-4144960,-8355712,-12566464]
+ wp_apply_pal((WP_ORIG_COLORS.length==16&&new Set(WP_ORIG_COLORS).size>1)?WP_ORIG_COLORS:fallback)
+ resize()
+ wp_save(true)
+}
+
+wp_get_tgt=_=>{
  const cards=ifield(deck,'cards')
  const main=cards?dget(cards,lms('main')):null
  const wids=main?(main.widgets||ifield(main,'widgets')):null
- const tgt=wids?dget(wids,lms('target')):null
+ return wids?dget(wids,lms('target')):null
+}
+
+wp_get_fr=_=>{
+ const tgt=wp_get_tgt()
  const twids=tgt?(tgt.widgets||ifield(tgt,'widgets')):null
  return twids?dget(twids,lms('fr')):null
 }
 
-wp_save=_=>{
+wp_save=force=>{
+ if(!force&&!wp_restored_once)return
  try{
-  const fr=wp_get_fr();if(!fr)return
-  const imgs=ll(ifield(fr,'images')).map(i=>image_write(i))
-  const pal=[]
-  for(let i=0;i<16;i++)pal.push(COLORS[i])
+  const prev=JSON.parse(localStorage.getItem(WP_SAVE_KEY)||'{}')
+  const fr=wp_get_fr()
+  const imgs=fr?ll(ifield(fr,'images')).map(i=>image_write(i)):(prev.imgs||[])
+  const cur=COLORS.slice(0,16)
+  const pal=(new Set(cur).size>1)?cur:(prev.pal||cur)
   localStorage.setItem(WP_SAVE_KEY,JSON.stringify({pal,imgs}))
  }catch(e){console.warn('Auto-save failed:',e)}
 }
 
 wp_schedule_save=_=>{
+ if(!wp_restored_once)return
  clearTimeout(wp_save_timer)
- wp_save_timer=setTimeout(wp_save,800)
+ wp_save_timer=setTimeout(_=>wp_save(false),400)
 }
 
 wp_restore=_=>{
  try{
-  const raw=localStorage.getItem(WP_SAVE_KEY);if(!raw)return
+  const raw=localStorage.getItem(WP_SAVE_KEY)
+  if(!raw){wp_restored_once=true;return}
   const data=JSON.parse(raw)
-  if(data.pal&&data.pal.length==16){
-   for(let i=0;i<16;i++){
-    COLORS[i]=data.pal[i]
-    iwrite(deck.patterns,lmn(32+i),lmn(data.pal[i]))
-   }
-  }
-  const fr=wp_get_fr()
-  if(fr&&data.imgs&&data.imgs.length){
+  wp_apply_pal(data.pal)
+  const tgt=wp_get_tgt(),fr=wp_get_fr()
+  if(tgt&&fr&&data.imgs&&data.imgs.length){
    const restored=data.imgs.map(s=>image_read(s))
-   const main=dget(ifield(deck,'cards'),lms('main'))
-   const wids=main.widgets||ifield(main,'widgets')
-   const tgt=dget(wids,lms('target'))
-   if(tgt&&restored[0])iwrite(tgt,lms('size'),ifield(restored[0],'size'))
+   if(restored[0])iwrite(tgt,lms('size'),ifield(restored[0],'size'))
    iwrite(fr,lms('images'),lml(restored))
+   if(tgt.env)iwrite(tgt.env,lms('dirty'),ONE)
   }
+  resize()
  }catch(e){console.warn('Auto-restore failed:',e)}
+ wp_restored_once=true
 }
 
+document.addEventListener('pointerup',wp_schedule_save,true)
+document.addEventListener('keyup',wp_schedule_save,true)
 document.addEventListener('visibilitychange',_=>{
- if(document.hidden&&wp_save_timer){clearTimeout(wp_save_timer);wp_save_timer=null;wp_save()}
+ if(document.hidden&&wp_save_timer){clearTimeout(wp_save_timer);wp_save_timer=null;wp_save(false)}
 })
 
 pushstate(lmenv()),load_deck(deck_read(q('script[language="decker"]').innerText))
+WP_ORIG_COLORS=COLORS.slice(0,16)
 const tag=decodeURI((new URL(document.URL)).hash.slice(1)||'');if(tag.length)iwrite(deck,lms('card'),lms(tag))
-wp_restore(),resize(),requestAnimationFrame(loop)
-</script></body>
+resize(),requestAnimationFrame(loop)
+setTimeout(wp_restore,250)
+</script>
+<button type="button" onclick="wp_reset_palette()" style="position:fixed;top:8px;right:8px;z-index:9999;background:#fff;color:#111;border:2px solid #111;border-radius:4px;padding:4px 10px;font:bold 12px monospace;cursor:pointer;">Reset Palette</button>
+<button type="button" onclick="wp_clear_storage()" style="position:fixed;top:38px;right:8px;z-index:9999;background:#fff;color:#b00020;border:2px solid #111;border-radius:4px;padding:4px 10px;font:bold 12px monospace;cursor:pointer;">Clear Save</button>

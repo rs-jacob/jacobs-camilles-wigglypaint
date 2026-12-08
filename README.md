@@ -14,6 +14,7 @@ To help with that, it is a bit more optimized and now has autosaving and also lo
 ## Tips
 - To save your work, use Export, then Load the GIF later to continue working
 - Instagram doesn't take GIFs, so convert it to a MP4 or screen record the GIF
+- If you load a GIF from outside WigglyPaint, it may break but can be fixed with "Clear Save" button in the top right. Doing so will make you lose your current canvas. If the screen went a solid colour because the loaded palette was that singular colour, "Reset Palette" will keep your saved canvas but with default colours.
 
 ## Credits
 WigglyPaint was created by Internet Janitor (John Earnest) and is released under the MIT License.
