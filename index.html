@@ -8985,5 +8985,5 @@ const tag=decodeURI((new URL(document.URL)).hash.slice(1)||'');if(tag.length)iwr
 resize(),requestAnimationFrame(loop)
 setTimeout(wp_restore,250)
 </script>
-<button type="button" onclick="wp_reset_palette()" style="position:fixed;top:8px;right:8px;z-index:9999;background:#fff;color:#111;border:2px solid #111;border-radius:4px;padding:4px 10px;font:bold 12px monospace;cursor:pointer;">Reset Palette</button>
-<button type="button" onclick="wp_clear_storage()" style="position:fixed;top:38px;right:8px;z-index:9999;background:#fff;color:#b00020;border:2px solid #111;border-radius:4px;padding:4px 10px;font:bold 12px monospace;cursor:pointer;">Clear Save</button>
+<button type="button" ontouchstart="event.stopPropagation()" onpointerdown="event.stopPropagation()" onclick="wp_reset_palette()" style="position:fixed;top:8px;right:8px;z-index:9999;touch-action:manipulation;background:#fff;color:#111;border:2px solid #111;border-radius:4px;padding:6px 12px;font:bold 12px monospace;cursor:pointer;">Reset Palette</button>
+<button type="button" ontouchstart="event.stopPropagation()" onpointerdown="event.stopPropagation()" onclick="wp_clear_storage()" style="position:fixed;top:42px;right:8px;z-index:9999;touch-action:manipulation;background:#fff;color:#b00020;border:2px solid #111;border-radius:4px;padding:6px 12px;font:bold 12px monospace;cursor:pointer;">Clear Save</button>
